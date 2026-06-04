@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Serverless Demo</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+        background: linear-gradient(135deg, #1e3c72, #2a5298);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .container {
+        width: 100%;
+        max-width: 600px;
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: #2a5298;
+    }
+
+    .btn-group {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    button {
+        flex: 1;
+        padding: 12px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-weight: bold;
+        color: white;
+        transition: 0.3s ease;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+        opacity: 0.9;
+    }
+
+    .hello { background: #4CAF50; }
+    .time { background: #2196F3; }
+    .send { background: #ff5722; }
+
+    .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    input {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid #ccc;
+        outline: none;
+    }
+
+    input:focus {
+        border-color: #2a5298;
+        box-shadow: 0 0 5px rgba(42,82,152,0.4);
+    }
+
+    pre {
+        background: #111;
+        color: #00ff99;
+        padding: 15px;
+        border-radius: 10px;
+        min-height: 120px;
+        overflow-x: auto;
+        font-size: 13px;
+    }
+
+    .title {
+        font-size: 14px;
+        text-align: center;
+        margin-bottom: 15px;
+        color: #666;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🚀 Serverless App</h1>
+    <div class="title">Simple API Demo Interface</div>
+
+    <div class="btn-group">
+        <button class="hello" onclick="getHello()">Hello API</button>
+        <button class="time" onclick="getTime()">Time API</button>
+    </div>
+
+    <div class="input-group">
+        <input type="text" id="msg" placeholder="Type message...">
+        <button class="send" onclick="sendMessage()">Send</button>
+    </div>
+
+    <pre id="output">Response will appear here...</pre>
+</div>
+
+<script>
+const output = document.getElementById("output");
+
+function show(data) {
+    output.textContent = JSON.stringify(data, null, 2);
+}
+
+async function fetchData(url, options = {}) {
+    try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error("HTTP Error: " + res.status);
+        return await res.json();
+    } catch (err) {
+        return { error: err.message };
+    }
+}
+
+async function getHello() {
+    show(await fetchData('/api/hello'));
+}
+
+async function getTime() {
+    show(await fetchData('/api/time'));
+}
+
+async function sendMessage() {
+    const msg = document.getElementById("msg").value;
+    show(await fetchData('/api/echo', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ message: msg })
+    }));
+}
+</script>
+
+</body>
+</html>
